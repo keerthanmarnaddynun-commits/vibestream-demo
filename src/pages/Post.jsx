@@ -1,10 +1,10 @@
-import { useParams, Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 import { 
   ArrowLeft, Link as LinkIcon, ShieldAlert, Sparkles, 
   Home as HomeIcon, Compass, Bell, Mail, Bookmark, 
   User, MoreHorizontal, MessageCircle, Repeat2, Heart, Share, 
-  Search, CheckCircle, Trash2
+  Search, CheckCircle, Trash2, LogOut
 } from 'lucide-react'
 
 const initialPostsData = {
@@ -252,8 +252,20 @@ const initialPostsData = {
 
 export default function Post() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    const userStr = localStorage.getItem('vibe_current_user')
+    return userStr ? JSON.parse(userStr) : null
+  })
+
+  useEffect(() => {
+    if (!currentUser) {
+      navigate('/login')
+    }
+  }, [currentUser, navigate])
 
   // Load from local storage to keep dynamic posts
   const [posts, setPosts] = useState(() => {
@@ -266,6 +278,28 @@ export default function Post() {
   const post = initialized 
     ? posts.find(p => p.id === Number(id)) 
     : (posts.find(p => p.id === Number(id)) || initialPostsData[id])
+
+  const [followedHandles, setFollowedHandles] = useState(() => {
+    const saved = localStorage.getItem('vibe_followed_handles')
+    return saved ? JSON.parse(saved) : []
+  })
+
+  const isFollowing = post ? followedHandles.includes(post.author.handle) : false
+
+  const handleFollowToggle = () => {
+    if (!post) return
+    const authorHandle = post.author.handle
+    let updated
+    if (followedHandles.includes(authorHandle)) {
+      updated = followedHandles.filter(h => h !== authorHandle)
+      showToast(`Unfollowed @${authorHandle}`)
+    } else {
+      updated = [...followedHandles, authorHandle]
+      showToast(`Following @${authorHandle}`)
+    }
+    setFollowedHandles(updated)
+    localStorage.setItem('vibe_followed_handles', JSON.stringify(updated))
+  }
 
   const showToast = (msg) => {
     setToastMessage(msg)
@@ -341,7 +375,7 @@ export default function Post() {
       localStorage.setItem('vibe_posts_v3', JSON.stringify(updatedPosts))
       showToast('Post deleted successfully')
       setTimeout(() => {
-        window.location.href = '/'
+        navigate('/')
       }, 1000)
     }
   }
@@ -380,14 +414,21 @@ export default function Post() {
               <Bookmark size={24} />
               <span>Bookmarks</span>
             </a>
-            <a href="http://localhost:3000" className="sidebar-item" style={{ color: '#ef4444' }}>
-              <ShieldAlert size={24} />
-              <span>BharatShield</span>
-            </a>
-            <a href="#" onClick={(e) => { e.preventDefault(); showToast('Profile is public.'); }} className="sidebar-item">
+            {currentUser?.role === 'admin' ? (
+              <Link to="/admin" className="sidebar-item" style={{ color: '#ef4444' }}>
+                <ShieldAlert size={24} />
+                <span>Admin Panel</span>
+              </Link>
+            ) : (
+              <a href="http://localhost:3000" className="sidebar-item" style={{ color: '#ef4444' }}>
+                <ShieldAlert size={24} />
+                <span>BharatShield</span>
+              </a>
+            )}
+            <Link to={`/user/${currentUser?.handle}`} className="sidebar-item">
               <User size={24} />
               <span>Profile</span>
-            </a>
+            </Link>
             <a href="#" onClick={(e) => { e.preventDefault(); showToast('Settings loaded.'); }} className="sidebar-item">
               <MoreHorizontal size={24} />
               <span>More</span>
@@ -399,12 +440,28 @@ export default function Post() {
           </button>
         </div>
 
-        <div className="sidebar-user">
-          <div className="user-avatar">K</div>
-          <div className="user-info">
-            <span className="user-name">Keerthan Marnad</span>
-            <span className="user-handle">@keerthan_m</span>
-          </div>
+        <div className="sidebar-user" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingRight: '12px' }}>
+          <Link to={`/user/${currentUser?.handle}`} style={{ display: 'flex', gap: '12px', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
+            <div className="user-avatar" style={{ background: currentUser?.color || '#1d9bf0' }}>
+              {currentUser?.avatar || 'K'}
+            </div>
+            <div className="user-info">
+              <span className="user-name">{currentUser?.name || 'Keerthan Marnad'}</span>
+              <span className="user-handle">@{currentUser?.handle || 'keerthan_m'}</span>
+            </div>
+          </Link>
+          <button 
+            onClick={() => {
+              localStorage.removeItem('vibe_current_user')
+              setCurrentUser(null)
+              navigate('/login')
+            }} 
+            className="logout-btn" 
+            title="Sign Out"
+            style={{ background: 'none', border: 'none', color: '#71767b', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+          >
+            <LogOut size={20} />
+          </button>
         </div>
       </div>
 
@@ -417,29 +474,53 @@ export default function Post() {
             </Link>
             <h2>Post</h2>
           </div>
-          <button 
-            onClick={handleDeletePost} 
-            className="post-delete-btn"
-            title="Delete Post"
-          >
-            <Trash2 size={20} />
-          </button>
+          {(currentUser?.role === 'admin' || post.author.handle === currentUser?.handle) && (
+            <button 
+              onClick={handleDeletePost} 
+              className="post-delete-btn"
+              title="Delete Post"
+            >
+              <Trash2 size={20} />
+            </button>
+          )}
         </div>
 
         <div className="detail-view">
           <div className="detail-user-row">
-            <div className="user-avatar" style={{ background: post.author.color }}>
-              {post.author.avatar}
-            </div>
-            <div className="detail-user-names">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <span className="detail-display-name">{post.author.name}</span>
-                {post.author.verified && (
-                  <CheckCircle size={16} fill="#1d9bf0" color="white" style={{ marginLeft: '4px' }} />
-                )}
+            <Link to={`/user/${post.author.handle}`} style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'inherit' }}>
+              <div className="user-avatar" style={{ background: post.author.color }}>
+                {post.author.avatar}
               </div>
-              <span className="detail-handle">@{post.author.handle}</span>
-            </div>
+              <div className="detail-user-names">
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <span className="detail-display-name">{post.author.name}</span>
+                  {post.author.verified && (
+                    <CheckCircle size={16} fill="#1d9bf0" color="white" style={{ marginLeft: '4px' }} />
+                  )}
+                </div>
+                <span className="detail-handle">@{post.author.handle}</span>
+              </div>
+            </Link>
+            
+            {currentUser && post.author.handle !== currentUser.handle && (
+              <button
+                onClick={handleFollowToggle}
+                className={`follow-btn-main ${isFollowing ? 'following' : ''}`}
+                style={{
+                  background: isFollowing ? 'transparent' : 'white',
+                  color: isFollowing ? 'white' : 'black',
+                  border: isFollowing ? '1px solid #53575b' : 'none',
+                  borderRadius: '9999px',
+                  padding: '6px 16px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  fontSize: '0.85rem',
+                  marginLeft: 'auto'
+                }}
+              >
+                {isFollowing ? 'Following' : 'Follow'}
+              </button>
+            )}
           </div>
 
           <div className="detail-content">

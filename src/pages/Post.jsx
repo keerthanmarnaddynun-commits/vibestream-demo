@@ -1,83 +1,563 @@
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Link as LinkIcon, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
+import { 
+  ArrowLeft, Link as LinkIcon, ShieldAlert, Sparkles, 
+  Home as HomeIcon, Compass, Bell, Mail, Bookmark, 
+  User, MoreHorizontal, MessageCircle, Repeat2, Heart, Share, 
+  Search, CheckCircle, Trash2
+} from 'lucide-react'
 
-const postsData = {
+const initialPostsData = {
   1: {
     id: 1,
+    author: {
+      name: 'Harsh Kumar',
+      handle: 'harsh_jee2',
+      avatar: 'H',
+      color: 'linear-gradient(135deg, #a78bfa, #ec4899)',
+      verified: false
+    },
+    time: '22h',
     title: 'Post 1: Amazing Nature',
-    description: 'Check out this short video of a big buck bunny! This video is making rounds on social media.',
+    description: 'First time in history AIR 2 of jee advanced is being seen more on social media, than AIR 1.\n\nYou know the reason, and me too.',
     videoUrl: '/videos/video1.mp4',
+    replies: 27,
+    reposts: 47,
+    likes: 4000,
+    views: '503K',
+    liked: false,
+    reposted: false
   },
   2: {
     id: 2,
+    author: {
+      name: 'Ana Maria',
+      handle: 'achadosviraisof',
+      avatar: 'A',
+      color: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
+      verified: true
+    },
+    time: '17h',
     title: 'Post 2: Incredible Animation',
-    description: 'An awesome scene showing 3D rendering capabilities. Wait until the end!',
+    description: "Engineers, I'm tired of pretending, please explain this?",
     videoUrl: '/videos/video2.mp4',
+    replies: 104,
+    reposts: 89,
+    likes: 12400,
+    views: '1.2M',
+    liked: false,
+    reposted: false
+  },
+  101: {
+    id: 101,
+    author: {
+      name: 'BollyLeaks India',
+      handle: 'bolly_leaks',
+      avatar: 'B',
+      color: 'linear-gradient(135deg, #f43f5e, #be123c)',
+      verified: false
+    },
+    time: '2h',
+    title: 'Amitabh Bachchan New Look',
+    description: '🚨 EXCLUSIVE: Leaked photo of Amitabh Bachchan from a secret high-level meeting late last night. Is this the end of his acting career? What is he hiding? #AmitabhBachchan #BollywoodLeaks',
+    imageUrl: '/fakeimg/amitabh_fake.png',
+    replies: 1420,
+    reposts: 3200,
+    likes: 48200,
+    views: '2.4M',
+    liked: false,
+    reposted: false
+  },
+  102: {
+    id: 102,
+    author: {
+      name: 'Cricket Rumors',
+      handle: 'cricket_rumors',
+      avatar: 'C',
+      color: 'linear-gradient(135deg, #0ea5e9, #0369a1)',
+      verified: false
+    },
+    time: '3h',
+    title: 'Legendary Spinner Kumble',
+    description: 'BREAKING: Anil Kumble spotted coaching a rival national team in secret! Shocking photos emerge. Is this betrayal of Indian Cricket? 🏏😲 #AnilKumble #CricketUpdate',
+    imageUrl: '/fakeimg/anilkumble_fake.webp',
+    replies: 124,
+    reposts: 382,
+    likes: 9840,
+    views: '243K',
+    liked: false,
+    reposted: false
+  },
+  103: {
+    id: 103,
+    author: {
+      name: 'Bollywood Gossip',
+      handle: 'bolly_gossip_hub',
+      avatar: 'B',
+      color: 'linear-gradient(135deg, #d946ef, #a21caf)',
+      verified: false
+    },
+    time: '5h',
+    title: 'Varun Dhawan Off-duty',
+    description: 'Spotted! Varun Dhawan at a private venue in Mumbai looking completely different. Fans are wondering if this is a stunt double or cosmetic surgery gone wrong! 😱📸 #VarunDhawan #Bollywood',
+    imageUrl: '/fakeimg/varundhawan_fake.png',
+    replies: 284,
+    reposts: 614,
+    likes: 18200,
+    views: '420K',
+    liked: false,
+    reposted: false
+  },
+  104: {
+    id: 104,
+    author: {
+      name: 'Film Truths',
+      handle: 'film_truths',
+      avatar: 'F',
+      color: 'linear-gradient(135deg, #8b5cf6, #5b21b6)',
+      verified: false
+    },
+    time: '6h',
+    title: 'Abhishek Bachchan Interview',
+    description: 'Abhishek Bachchan caught on camera arguing with directors outside a studio. Reports claim he has walked out of his next big budget movie! Is it true? 🎬👀 #AbhishekBachchan #BollyLeaks',
+    imageUrl: '/fakeimg/abhisek_fake.png',
+    replies: 312,
+    reposts: 198,
+    likes: 7540,
+    views: '185K',
+    liked: false,
+    reposted: false
+  },
+  105: {
+    id: 105,
+    author: {
+      name: 'TN Politics Uncut',
+      handle: 'tn_politics_uncut',
+      avatar: 'T',
+      color: 'linear-gradient(135deg, #f97316, #c2410c)',
+      verified: false
+    },
+    time: '7h',
+    title: 'Annamalai addressing press conference',
+    description: 'Leaked video screenshot of K. Annamalai meeting opposition leaders in private last evening. Political alliances changing in Tamil Nadu? 📰🔥 #Annamalai #TNPolitics',
+    imageUrl: '/fakeimg/annamalai_fake.webp',
+    replies: 890,
+    reposts: 2150,
+    likes: 31200,
+    views: '820K',
+    liked: false,
+    reposted: false
+  },
+  106: {
+    id: 106,
+    author: {
+      name: 'Media Watchdog',
+      handle: 'media_watch_in',
+      avatar: 'M',
+      color: 'linear-gradient(135deg, #10b981, #047857)',
+      verified: false
+    },
+    time: '8h',
+    title: 'Rajat Sharma Special Report',
+    description: 'SHOCKING: Behind-the-scenes photo of Rajat Sharma. Sources claim this was taken right before he announced his resignation from India TV! 📺 #RajatSharma #AapKiAdalat',
+    imageUrl: '/fakeimg/rajat_fake.png',
+    replies: 2310,
+    reposts: 1450,
+    likes: 12800,
+    views: '950K',
+    liked: false,
+    reposted: false
+  },
+  107: {
+    id: 107,
+    author: {
+      name: 'MH Political Insider',
+      handle: 'mh_insider',
+      avatar: 'M',
+      color: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+      verified: false
+    },
+    time: '9h',
+    title: 'Aditya Thackeray meeting local delegation',
+    description: 'Aditya Thackeray spotted in a secret meeting with corporate giants. Activists claim a controversial land deal was finalized. Real or fake? 🌿🏙️ #AdityaThackeray #MumbaiNews',
+    imageUrl: '/fakeimg/aditya_fake.webp',
+    replies: 450,
+    reposts: 780,
+    likes: 14200,
+    views: '310K',
+    liked: false,
+    reposted: false
+  },
+  108: {
+    id: 108,
+    author: {
+      name: 'Cinema Insider',
+      handle: 'cine_insider',
+      avatar: 'C',
+      color: 'linear-gradient(135deg, #ec4899, #be185d)',
+      verified: false
+    },
+    time: '10h',
+    title: 'Manoj Bajpayee Masterclass',
+    description: "Exclusive: Manoj Bajpayee's first look from a banned international film leaked online! Actor has not commented on this yet. 🎭😮 #ManojBajpayee #Leaked",
+    imageUrl: '/fakeimg/manojb_fake.webp',
+    replies: 89,
+    reposts: 154,
+    likes: 4120,
+    views: '98.5K',
+    liked: false,
+    reposted: false
+  },
+  109: {
+    id: 109,
+    author: {
+      name: 'Bengal Khabar',
+      handle: 'bengal_khabar',
+      avatar: 'B',
+      color: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+      verified: false
+    },
+    time: '12h',
+    title: 'Suvendu Adhikari Public Rally',
+    description: 'BREAKING: Suvendu Adhikari seen at a closed-door meeting with foreign diplomats in Kolkata. High political tension! ✊ #SuvenduAdhikari #BengalPolitics',
+    imageUrl: '/fakeimg/suvendu_fake.webp',
+    replies: 1450,
+    reposts: 3120,
+    likes: 28400,
+    views: '1.1M',
+    liked: false,
+    reposted: false
+  },
+  110: {
+    id: 110,
+    author: {
+      name: 'Sandalwood Spy',
+      handle: 'sandal_spy',
+      avatar: 'S',
+      color: 'linear-gradient(135deg, #eab308, #a16207)',
+      verified: false
+    },
+    time: '14h',
+    title: 'Srikanth at Film Audio Launch',
+    description: 'Unseen photo of actor Srikanth at a private party. Rumors say he is launching a political party next month! 🎵🔥 #Srikanth #Sandalwood',
+    imageUrl: '/fakeimg/srikanth_fake.png',
+    replies: 43,
+    reposts: 78,
+    likes: 1250,
+    views: '34.2K',
+    liked: false,
+    reposted: false
   }
 }
 
 export default function Post() {
   const { id } = useParams()
-  const post = postsData[id]
   const [copied, setCopied] = useState(false)
+  const [toastMessage, setToastMessage] = useState('')
+
+  // Load from local storage to keep dynamic posts
+  const [posts, setPosts] = useState(() => {
+    const saved = localStorage.getItem('vibe_posts_v3')
+    return saved ? JSON.parse(saved) : []
+  })
+
+  // Find post from the initialized posts in localStorage or fall back if not found and not initialized
+  const initialized = localStorage.getItem('vibe_posts_v3_initialized')
+  const post = initialized 
+    ? posts.find(p => p.id === Number(id)) 
+    : (posts.find(p => p.id === Number(id)) || initialPostsData[id])
+
+  const showToast = (msg) => {
+    setToastMessage(msg)
+    setTimeout(() => setToastMessage(''), 2500)
+  }
 
   if (!post) {
     return (
-      <div className="container">
-        <h2>Post not found</h2>
-        <Link to="/" className="back-link">
-          <ArrowLeft size={20} /> Back to feed
-        </Link>
+      <div className="app-container">
+        <div className="sidebar-left">
+          <Link to="/" className="sidebar-logo">
+            <Sparkles size={28} color="#1d9bf0" />
+            <span>VibeStream</span>
+          </Link>
+        </div>
+        <div className="feed-center" style={{ padding: '24px' }}>
+          <h2>Post not found</h2>
+          <Link to="/" className="back-link" style={{ marginTop: '16px', display: 'block' }}>
+            <ArrowLeft size={20} /> Back to home
+          </Link>
+        </div>
       </div>
     )
+  }
+
+  const handleLike = () => {
+    const updatedLiked = !post.liked
+    post.liked = updatedLiked
+    post.likes = updatedLiked ? post.likes + 1 : post.likes - 1
+    
+    // Save updated state to localStorage
+    const updatedPosts = posts.map(p => p.id === post.id ? { ...post } : p)
+    setPosts(updatedPosts)
+    localStorage.setItem('vibe_posts_v3', JSON.stringify(updatedPosts))
+    showToast(updatedLiked ? 'Liked post!' : 'Unliked post')
+  }
+
+  const handleRepost = () => {
+    const updatedReposted = !post.reposted
+    post.reposted = updatedReposted
+    post.reposts = updatedReposted ? post.reposts + 1 : post.reposts - 1
+    
+    const updatedPosts = posts.map(p => p.id === post.id ? { ...post } : p)
+    setPosts(updatedPosts)
+    localStorage.setItem('vibe_posts_v3', JSON.stringify(updatedPosts))
+    showToast(updatedReposted ? 'Reposted!' : 'Removed repost')
   }
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href)
     setCopied(true)
+    showToast('Link copied to clipboard!')
     setTimeout(() => setCopied(false), 2000)
   }
 
   const handleForward = () => {
-    const encodedUrl = encodeURIComponent(window.location.href)
+    const isBlobUrl = post.videoUrl?.startsWith('blob:') || post.imageUrl?.startsWith('blob:')
+    let directUrl
+    if (isBlobUrl) {
+      directUrl = post.videoUrl || post.imageUrl
+    } else if (post.imageUrl) {
+      directUrl = `http://localhost:4000${post.imageUrl}`
+    } else {
+      directUrl = `http://localhost:4001/api/get-content?postId=${post.id}`
+    }
+    const encodedUrl = encodeURIComponent(directUrl)
     window.location.href = `http://localhost:3000/?sourceUrl=${encodedUrl}`
   }
 
-  return (
-    <div className="container">
-      <div className="post-detail">
-        <div>
-          <Link to="/" className="back-link">
-            <ArrowLeft size={20} /> Back to feed
-          </Link>
-        </div>
+  const handleDeletePost = () => {
+    if (window.confirm("Are you sure you want to delete this post?")) {
+      const updatedPosts = posts.filter(p => p.id !== post.id)
+      localStorage.setItem('vibe_posts_v3', JSON.stringify(updatedPosts))
+      showToast('Post deleted successfully')
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1000)
+    }
+  }
 
-        <div className="glass-card">
-          <div className="video-container">
-            <video 
-              src={post.videoUrl} 
-              controls 
-              autoPlay 
-              className="video-player"
-            />
+  return (
+    <div className="app-container">
+      {/* Toast Notification */}
+      {toastMessage && <div className="toast">{toastMessage}</div>}
+
+      {/* Left Sidebar */}
+      <div className="sidebar-left">
+        <div>
+          <Link to="/" className="sidebar-logo">
+            <Sparkles size={28} color="#1d9bf0" />
+            <span>VibeStream</span>
+          </Link>
+          
+          <div className="sidebar-menu">
+            <Link to="/" className="sidebar-item active">
+              <HomeIcon size={24} />
+              <span>Home</span>
+            </Link>
+            <a href="#" onClick={(e) => { e.preventDefault(); showToast('Explore feature coming soon!'); }} className="sidebar-item">
+              <Compass size={24} />
+              <span>Explore</span>
+            </a>
+            <a href="#" onClick={(e) => { e.preventDefault(); showToast('Notifications cleared!'); }} className="sidebar-item">
+              <Bell size={24} />
+              <span>Notifications</span>
+            </a>
+            <a href="#" onClick={(e) => { e.preventDefault(); showToast('Inbox is empty.'); }} className="sidebar-item">
+              <Mail size={24} />
+              <span>Messages</span>
+            </a>
+            <a href="#" onClick={(e) => { e.preventDefault(); showToast('No saved bookmarks.'); }} className="sidebar-item">
+              <Bookmark size={24} />
+              <span>Bookmarks</span>
+            </a>
+            <a href="http://localhost:3000" className="sidebar-item" style={{ color: '#ef4444' }}>
+              <ShieldAlert size={24} />
+              <span>BharatShield</span>
+            </a>
+            <a href="#" onClick={(e) => { e.preventDefault(); showToast('Profile is public.'); }} className="sidebar-item">
+              <User size={24} />
+              <span>Profile</span>
+            </a>
+            <a href="#" onClick={(e) => { e.preventDefault(); showToast('Settings loaded.'); }} className="sidebar-item">
+              <MoreHorizontal size={24} />
+              <span>More</span>
+            </a>
           </div>
 
-          <div className="post-info" style={{ marginTop: '1.5rem' }}>
-            <h1 className="post-title">{post.title}</h1>
-            <p className="post-description">{post.description}</p>
-            
-            <div className="actions">
-              <button onClick={handleCopyLink} className="btn btn-outline">
-                <LinkIcon size={18} />
-                {copied ? 'Copied!' : 'Copy Link'}
-              </button>
-              
-              <button onClick={handleForward} className="btn btn-danger">
-                <ShieldAlert size={18} />
-                Forward to BharatShield
-              </button>
+          <button onClick={() => window.location.href = '/'} className="sidebar-post-btn">
+            <span>Post</span>
+          </button>
+        </div>
+
+        <div className="sidebar-user">
+          <div className="user-avatar">K</div>
+          <div className="user-info">
+            <span className="user-name">Keerthan Marnad</span>
+            <span className="user-handle">@keerthan_m</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Post Detail */}
+      <div className="feed-center">
+        <div className="post-detail-header" style={{ justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+            <Link to="/" className="back-btn" title="Back">
+              <ArrowLeft size={20} />
+            </Link>
+            <h2>Post</h2>
+          </div>
+          <button 
+            onClick={handleDeletePost} 
+            className="post-delete-btn"
+            title="Delete Post"
+          >
+            <Trash2 size={20} />
+          </button>
+        </div>
+
+        <div className="detail-view">
+          <div className="detail-user-row">
+            <div className="user-avatar" style={{ background: post.author.color }}>
+              {post.author.avatar}
             </div>
+            <div className="detail-user-names">
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <span className="detail-display-name">{post.author.name}</span>
+                {post.author.verified && (
+                  <CheckCircle size={16} fill="#1d9bf0" color="white" style={{ marginLeft: '4px' }} />
+                )}
+              </div>
+              <span className="detail-handle">@{post.author.handle}</span>
+            </div>
+          </div>
+
+          <div className="detail-content">
+            {post.description}
+          </div>
+
+          {post.videoUrl && (
+            <div className="detail-media-container">
+              <video 
+                src={post.videoUrl} 
+                controls 
+                autoPlay
+                className="detail-video-player"
+              />
+            </div>
+          )}
+
+          {post.imageUrl && (
+            <div className="detail-media-container">
+              <img 
+                src={post.imageUrl} 
+                alt="Post content"
+                style={{ width: '100%', display: 'block', maxHeight: '60vh', objectFit: 'contain' }}
+              />
+            </div>
+          )}
+
+          <div className="detail-stats">
+            <div>
+              <span className="detail-stat-val">1:24 PM</span>
+              <span className="detail-stat-label">· Jun 3, 2026</span>
+            </div>
+            <div>
+              <span className="detail-stat-val">{post.views}</span>
+              <span className="detail-stat-label">Views</span>
+            </div>
+          </div>
+
+          <div className="detail-stats" style={{ borderTop: 'none', paddingTop: 0 }}>
+            <div>
+              <span className="detail-stat-val">{post.reposts}</span>
+              <span className="detail-stat-label">Reposts</span>
+            </div>
+            <div>
+              <span className="detail-stat-val">{post.likes}</span>
+              <span className="detail-stat-label">Likes</span>
+            </div>
+            <div>
+              <span className="detail-stat-val">{post.replies}</span>
+              <span className="detail-stat-label">Bookmarks</span>
+            </div>
+          </div>
+
+          <div className="detail-actions-row">
+            <button onClick={() => showToast('Comment draft created!')} className="post-action action-reply" title="Reply">
+              <MessageCircle size={22} />
+            </button>
+            <button 
+              onClick={handleRepost} 
+              className={`post-action action-repost ${post.reposted ? 'reposted' : ''}`}
+              style={{ color: post.reposted ? '#00ba7c' : 'inherit' }}
+              title="Repost"
+            >
+              <Repeat2 size={22} />
+            </button>
+            <button 
+              onClick={handleLike} 
+              className={`post-action action-like ${post.liked ? 'liked' : ''}`}
+              title="Like"
+            >
+              <Heart size={22} />
+            </button>
+            <button onClick={handleCopyLink} className="post-action action-share" title="Copy Link">
+              <Share size={22} style={{ transform: 'rotate(-90deg)' }} />
+            </button>
+          </div>
+
+          <div className="detail-primary-actions">
+            <button onClick={handleForward} className="btn btn-danger" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ShieldAlert size={20} />
+              Forward to BharatShield for Analysis
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Sidebar */}
+      <div className="sidebar-right">
+        <div className="search-bar">
+          <Search size={18} color="#71767b" />
+          <input type="text" placeholder="Search VibeStream" />
+        </div>
+
+        <div className="sidebar-panel">
+          <div className="sidebar-panel-title">What's happening</div>
+          <div className="trend-item">
+            <span className="trend-category">Trending in Technology</span>
+            <span className="trend-topic">#BharatShield</span>
+            <span className="trend-posts">124K posts</span>
+          </div>
+          <div className="trend-item">
+            <span className="trend-category">JEE Advanced · Trending</span>
+            <span className="trend-topic">AIR 2 vs AIR 1</span>
+            <span className="trend-posts">85.4K posts</span>
+          </div>
+        </div>
+
+        <div className="sidebar-panel">
+          <div className="sidebar-panel-title">Who to follow</div>
+          <div className="follow-item">
+            <div className="follow-user">
+              <div className="user-avatar" style={{ background: '#ec4899' }}>A</div>
+              <div className="user-info">
+                <span className="user-name">Ayush Rawat</span>
+                <span className="user-handle">@ayush_rawat</span>
+              </div>
+            </div>
+            <button onClick={() => showToast('Following Ayush!')} className="follow-btn">Follow</button>
           </div>
         </div>
       </div>

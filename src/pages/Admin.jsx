@@ -75,13 +75,38 @@ export default function Admin() {
   }
 
   const handleTakedown = async (noticeId, post) => {
-    if (window.confirm(`Are you sure you want to take down this post by @${post.author.handle}?`)) {
-      // 1. Remove post from local storage posts
-      const updatedPosts = posts.filter(p => p.id !== post.id)
+    if (window.confirm(`Are you sure you want to restrict this post by @${post.author.handle}?`)) {
+      // 1. Mark post as restricted instead of deleting
+      const updatedPosts = posts.map(p => {
+        if (p.id === post.id) {
+          return {
+            ...p,
+            restricted: true,
+            restrictedAt: new Date().toISOString(),
+            takedownNoticeId: noticeId
+          }
+        }
+        return p
+      })
       setPosts(updatedPosts)
       localStorage.setItem('vibe_posts_v3', JSON.stringify(updatedPosts))
 
-      // 2. Resolve notice in Express backend
+      // 2. Call restrict-post endpoint
+      try {
+        await fetch('http://localhost:4001/api/restrict-post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            postId: post.id, 
+            noticeId: noticeId,
+            mediaHash: post.mediaHash || null
+          })
+        })
+      } catch (e) {
+        console.error('Failed to call restrict-post endpoint', e)
+      }
+
+      // 3. Resolve notice in Express backend
       try {
         await fetch('http://localhost:4001/api/resolve-takedown', {
           method: 'POST',
@@ -92,9 +117,37 @@ export default function Admin() {
         console.error('Failed to resolve takedown in backend', e)
       }
 
-      // 3. Update notices
+      // 4. Update notices
       setNotices(prev => prev.filter(n => n.id !== noticeId))
-      showToast('Post successfully taken down and removed!')
+      showToast('Post successfully restricted!')
+    }
+  }
+
+  const handleRestore = async (post) => {
+    if (window.confirm(`Are you sure you want to restore this post by @${post.author.handle}?`)) {
+      // 1. Remove restricted status from post
+      const updatedPosts = posts.map(p => {
+        if (p.id === post.id) {
+          const { restricted, restrictedAt, takedownNoticeId, ...rest } = p
+          return rest
+        }
+        return p
+      })
+      setPosts(updatedPosts)
+      localStorage.setItem('vibe_posts_v3', JSON.stringify(updatedPosts))
+
+      // 2. Call restore-post endpoint
+      try {
+        await fetch('http://localhost:4001/api/restore-post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ postId: post.id })
+        })
+      } catch (e) {
+        console.error('Failed to call restore-post endpoint', e)
+      }
+
+      showToast('Post successfully restored!')
     }
   }
 
@@ -234,20 +287,31 @@ export default function Admin() {
                               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                                 <span style={{ fontWeight: 'bold', color: '#e7e9ea' }}>{matchedPost.author.name}</span>
                                 <span style={{ color: '#71767b', fontSize: '13px' }}>@{matchedPost.author.handle}</span>
+                                {matchedPost.restricted && (
+                                  <span style={{ background: '#ef4444', color: 'white', fontSize: '11px', padding: '2px 8px', borderRadius: '9999px', fontWeight: 'bold' }}>RESTRICTED</span>
+                                )}
                               </div>
                               <p style={{ color: '#e7e9ea', fontSize: '14px', marginTop: '4px', whiteSpace: 'pre-wrap' }}>{matchedPost.description}</p>
-                              
-                              {matchedPost.imageUrl && (
-                                <img 
-                                  src={matchedPost.imageUrl} 
-                                  alt="Violating file" 
-                                  style={{ height: '80px', borderRadius: '8px', objectFit: 'cover', marginTop: '8px', border: '1px solid #2f3336' }}
-                                />
-                              )}
-                              {matchedPost.videoUrl && (
-                                <div style={{ background: '#16181c', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', color: '#71767b', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', width: 'fit-content' }}>
-                                  <Trash2 size={14} /> Video Attachment ({matchedPost.videoUrl})
+
+                              {matchedPost.restricted ? (
+                                <div style={{ background: '#ef4444', color: 'white', padding: '12px', borderRadius: '8px', marginTop: '8px', fontSize: '13px' }}>
+                                  Due to local regulations, this content is restricted on vibestream
                                 </div>
+                              ) : (
+                                <>
+                                  {matchedPost.imageUrl && (
+                                    <img
+                                      src={matchedPost.imageUrl}
+                                      alt="Violating file"
+                                      style={{ height: '80px', borderRadius: '8px', objectFit: 'cover', marginTop: '8px', border: '1px solid #2f3336' }}
+                                    />
+                                  )}
+                                  {matchedPost.videoUrl && (
+                                    <div style={{ background: '#16181c', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', color: '#71767b', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', width: 'fit-content' }}>
+                                      <Trash2 size={14} /> Video Attachment ({matchedPost.videoUrl})
+                                    </div>
+                                  )}
+                                </>
                               )}
                             </div>
                           </div>
@@ -262,25 +326,37 @@ export default function Admin() {
                       <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
                         {matchedPost ? (
                           <>
-                            <button 
-                              onClick={() => handleDismissNotice(notice.id)}
-                              className="btn btn-secondary" 
-                              style={{ padding: '8px 16px', borderRadius: '9999px', fontSize: '14px', background: '#2f3336', color: 'white', border: 'none', cursor: 'pointer' }}
-                            >
-                              Ignore / Dismiss Notice
-                            </button>
-                            <button 
-                              onClick={() => handleTakedown(notice.id, matchedPost)}
-                              className="btn btn-danger" 
-                              style={{ padding: '8px 16px', borderRadius: '9999px', fontSize: '14px', background: '#ef4444', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 'bold' }}
-                            >
-                              <Trash2 size={16} /> Take Down Post
-                            </button>
+                            {matchedPost.restricted ? (
+                              <button
+                                onClick={() => handleRestore(matchedPost)}
+                                className="btn btn-secondary"
+                                style={{ padding: '8px 16px', borderRadius: '9999px', fontSize: '14px', background: '#00ba7c', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 'bold' }}
+                              >
+                                <RefreshCw size={16} /> Restore Post
+                              </button>
+                            ) : (
+                              <>
+                                <button
+                                  onClick={() => handleDismissNotice(notice.id)}
+                                  className="btn btn-secondary"
+                                  style={{ padding: '8px 16px', borderRadius: '9999px', fontSize: '14px', background: '#2f3336', color: 'white', border: 'none', cursor: 'pointer' }}
+                                >
+                                  Ignore / Dismiss Notice
+                                </button>
+                                <button
+                                  onClick={() => handleTakedown(notice.id, matchedPost)}
+                                  className="btn btn-danger"
+                                  style={{ padding: '8px 16px', borderRadius: '9999px', fontSize: '14px', background: '#ef4444', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 'bold' }}
+                                >
+                                  <ShieldAlert size={16} /> Restrict Post
+                                </button>
+                              </>
+                            )}
                           </>
                         ) : (
-                          <button 
+                          <button
                             onClick={() => handleDismissNotice(notice.id)}
-                            className="btn btn-secondary" 
+                            className="btn btn-secondary"
                             style={{ padding: '8px 16px', borderRadius: '9999px', fontSize: '14px', background: '#2f3336', color: 'white', border: 'none', cursor: 'pointer' }}
                           >
                             Dismiss Resolved Notice

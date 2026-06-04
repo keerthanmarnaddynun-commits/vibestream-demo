@@ -61,6 +61,7 @@ const initialPostsData = {
     title: 'Amitabh Bachchan New Look',
     description: '🚨 EXCLUSIVE: Leaked photo of Amitabh Bachchan from a secret high-level meeting late last night. Is this the end of his acting career? What is he hiding? #AmitabhBachchan #BollywoodLeaks',
     imageUrl: '/fakeimg/amitabh_fake.png',
+    mediaHash: 'a7f8c3d2e9b1f5a6c8d4e2b7f9a3c5d8e1b4f6a9c2d5e8b1f3a6c9d2e5b8f1a4',
     replies: 1420,
     reposts: 3200,
     likes: 48200,
@@ -81,6 +82,7 @@ const initialPostsData = {
     title: 'Legendary Spinner Kumble',
     description: 'BREAKING: Anil Kumble spotted coaching a rival national team in secret! Shocking photos emerge. Is this betrayal of Indian Cricket? 🏏😲 #AnilKumble #CricketUpdate',
     imageUrl: '/fakeimg/anilkumble_fake.webp',
+    mediaHash: 'b8e9d4f3a0c2e5b8d1f4a6c9e2b5d8f1a3c6e9b2d5f8a1c4e7b0d3f6a9c2e5',
     replies: 124,
     reposts: 382,
     likes: 9840,
@@ -101,6 +103,7 @@ const initialPostsData = {
     title: 'Varun Dhawan Off-duty',
     description: 'Spotted! Varun Dhawan at a private venue in Mumbai looking completely different. Fans are wondering if this is a stunt double or cosmetic surgery gone wrong! 😱📸 #VarunDhawan #Bollywood',
     imageUrl: '/fakeimg/varundhawan_fake.png',
+    mediaHash: 'c9f0e5d4b1a3f6c8e2b5d9a4f7c0e3b6d9a2f5c8e1b4d7a0f3c6e9b2d5f8a1c4',
     replies: 284,
     reposts: 614,
     likes: 18200,
@@ -121,6 +124,7 @@ const initialPostsData = {
     title: 'Abhishek Bachchan Interview',
     description: 'Abhishek Bachchan caught on camera arguing with directors outside a studio. Reports claim he has walked out of his next big budget movie! Is it true? 🎬👀 #AbhishekBachchan #BollyLeaks',
     imageUrl: '/fakeimg/abhisek_fake.png',
+    mediaHash: 'd0a1f6e5c2b4a7d9e3f6c0b5a8d1e4f7c0a3d6e9b2c5f8a1d4e7b0c3f6a9d2e5',
     replies: 312,
     reposts: 198,
     likes: 7540,
@@ -141,6 +145,7 @@ const initialPostsData = {
     title: 'Annamalai addressing press conference',
     description: 'Leaked video screenshot of K. Annamalai meeting opposition leaders in private last evening. Political alliances changing in Tamil Nadu? 📰🔥 #Annamalai #TNPolitics',
     imageUrl: '/fakeimg/annamalai_fake.webp',
+    mediaHash: 'e1b2a7f6d3c5e8f1a4d7b0c6e9a2d5f8b1c4e7a0d3f6c9b2e5a8d1f4c7e0b3a6',
     replies: 890,
     reposts: 2150,
     likes: 31200,
@@ -161,6 +166,7 @@ const initialPostsData = {
     title: 'Rajat Sharma Special Report',
     description: 'SHOCKING: Behind-the-scenes photo of Rajat Sharma. Sources claim this was taken right before he announced his resignation from India TV! 📺 #RajatSharma #AapKiAdalat',
     imageUrl: '/fakeimg/rajat_fake.png',
+    mediaHash: 'f2c3b8a7e4d6f9a2b5e8c1d4f7a0e3b6c9d2f5a8e1b4d7c0f3a6e9b2c5d8f1a4',
     replies: 2310,
     reposts: 1450,
     likes: 12800,
@@ -181,6 +187,7 @@ const initialPostsData = {
     title: 'Aditya Thackeray meeting local delegation',
     description: 'Aditya Thackeray spotted in a secret meeting with corporate giants. Activists claim a controversial land deal was finalized. Real or fake? 🌿🏙️ #AdityaThackeray #MumbaiNews',
     imageUrl: '/fakeimg/aditya_fake.webp',
+    mediaHash: 'a3d4c9b8f5e7a0c2d5f8b1e4a7d0e3c6f9a2d5e8b1c4f7a0d3e6b9c2f5a8d1e4',
     replies: 450,
     reposts: 780,
     likes: 14200,
@@ -201,6 +208,7 @@ const initialPostsData = {
     title: 'Manoj Bajpayee Masterclass',
     description: "Exclusive: Manoj Bajpayee's first look from a banned international film leaked online! Actor has not commented on this yet. 🎭😮 #ManojBajpayee #Leaked",
     imageUrl: '/fakeimg/manojb_fake.webp',
+    mediaHash: 'b4e5d0c9f6a8b1d3e6f9c2e5a8d1f4b7a0c3e6f9b2d5e8a1d4f7b0c3e6a9d2f5',
     replies: 89,
     reposts: 154,
     likes: 4120,
@@ -221,6 +229,7 @@ const initialPostsData = {
     title: 'Suvendu Adhikari Public Rally',
     description: 'BREAKING: Suvendu Adhikari seen at a closed-door meeting with foreign diplomats in Kolkata. High political tension! ✊ #SuvenduAdhikari #BengalPolitics',
     imageUrl: '/fakeimg/suvendu_fake.webp',
+    mediaHash: 'c5f6e1d0a7b9c2d4e7f0a3b6c9e2f5a8b1d4e7f0a3c6e9b2d5f8a1d4f7b0c3e6',
     replies: 1450,
     reposts: 3120,
     likes: 28400,
@@ -241,6 +250,7 @@ const initialPostsData = {
     title: 'Srikanth at Film Audio Launch',
     description: 'Unseen photo of actor Srikanth at a private party. Rumors say he is launching a political party next month! 🎵🔥 #Srikanth #Sandalwood',
     imageUrl: '/fakeimg/srikanth_fake.png',
+    mediaHash: 'd6a7f2e1b8c0d3e6f9a2b5c8e1f4a7b0c3e6f9a2d5e8b1c4f7a0d3e6b9c2f5a8',
     replies: 43,
     reposts: 78,
     likes: 1250,
@@ -366,7 +376,8 @@ export default function Post() {
       directUrl = `http://localhost:4001/api/get-content?postId=${post.id}`
     }
     const encodedUrl = encodeURIComponent(directUrl)
-    window.location.href = `http://localhost:3000/?sourceUrl=${encodedUrl}`
+    const mediaHash = post.mediaHash || ''
+    window.location.href = `http://localhost:3000/?sourceUrl=${encodedUrl}&mediaHash=${mediaHash}`
   }
 
   const handleDeletePost = () => {
@@ -538,14 +549,36 @@ export default function Post() {
             </div>
           )}
 
-          {post.imageUrl && (
-            <div className="detail-media-container">
-              <img 
-                src={post.imageUrl} 
-                alt="Post content"
-                style={{ width: '100%', display: 'block', maxHeight: '60vh', objectFit: 'contain' }}
-              />
+          {post.restricted ? (
+            <div className="detail-media-container" style={{ background: '#ef4444', padding: '24px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '200px' }}>
+              <div style={{ textAlign: 'center', color: 'white' }}>
+                <ShieldAlert size={48} style={{ marginBottom: '12px' }} />
+                <p style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>Due to local regulations, this content is restricted on vibestream</p>
+              </div>
             </div>
+          ) : (
+            <>
+              {post.videoUrl && (
+                <div className="detail-media-container">
+                  <video
+                    src={post.videoUrl}
+                    controls
+                    autoPlay
+                    className="detail-video-player"
+                  />
+                </div>
+              )}
+
+              {post.imageUrl && (
+                <div className="detail-media-container">
+                  <img
+                    src={post.imageUrl}
+                    alt="Post content"
+                    style={{ width: '100%', display: 'block', maxHeight: '60vh', objectFit: 'contain' }}
+                  />
+                </div>
+              )}
+            </>
           )}
 
           <div className="detail-stats">

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { 
   Sparkles, Home as HomeIcon, Compass, Bell, Mail, Bookmark, 
   User, MoreHorizontal, ShieldAlert, AlertTriangle, Trash2, 
-  CheckCircle, ArrowLeft, ExternalLink, RefreshCw, LogOut
+  CheckCircle, ArrowLeft, ExternalLink, RefreshCw, LogOut, Search
 } from 'lucide-react'
 
 export default function Admin() {
@@ -61,10 +61,22 @@ export default function Admin() {
 
   const findMatchingPost = (sourceUrl) => {
     return posts.find(p => {
+      // Match by exact static file path
       if (p.imageUrl && sourceUrl.includes(p.imageUrl)) return true
       if (p.videoUrl && sourceUrl.includes(p.videoUrl)) return true
+      
+      // Extract filename from sourceUrl and match against post imageUrl/videoUrl
       try {
         const urlObj = new URL(sourceUrl)
+        const pathname = urlObj.pathname
+        const filename = pathname.split('/').pop()
+        
+        if (filename) {
+          if (p.imageUrl && p.imageUrl.includes(filename)) return true
+          if (p.videoUrl && p.videoUrl.includes(filename)) return true
+        }
+        
+        // Check postId parameter for video endpoints
         const postIdParam = urlObj.searchParams.get('postId')
         if (postIdParam && Number(postIdParam) === p.id) return true
       } catch (e) {
@@ -162,6 +174,104 @@ export default function Admin() {
       showToast('Notice dismissed successfully.')
     } catch (e) {
       console.error('Failed to dismiss notice', e)
+    }
+  }
+
+  const handleEnforceTakedown = async (notice) => {
+    try {
+      // Find the matching post using the improved lookup
+      const matchedPost = findMatchingPost(notice.sourceUrl)
+      
+      if (matchedPost) {
+        // Mark the post as restricted in local database
+        const updatedPosts = posts.map(p => {
+          if (p.id === matchedPost.id) {
+            return {
+              ...p,
+              restricted: true,
+              restrictedAt: new Date().toISOString(),
+              takedownNoticeId: notice.id
+            }
+          }
+          return p
+        })
+        setPosts(updatedPosts)
+        localStorage.setItem('vibe_posts_v3', JSON.stringify(updatedPosts))
+        
+        // Call VibeStream backend to mark as enforced
+        await fetch('http://localhost:4001/api/restrict-post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            postId: matchedPost.id,
+            mediaHash: notice.mediaHash,
+            noticeId: notice.id
+          })
+        })
+      } else {
+        // If no post found, still call the takedown endpoint to log the enforcement
+        await fetch('http://localhost:4001/api/takedown', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceUrl: notice.sourceUrl,
+            caseId: notice.caseId,
+            reason: notice.reason,
+            mediaHash: notice.mediaHash,
+            legalPacketId: notice.legalPacketId,
+            prediction: notice.prediction,
+            confidence: notice.confidence,
+            reportId: notice.reportId,
+            status: 'notice_delivered'
+          })
+        })
+      }
+      
+      // Update notice status locally
+      setNotices(prev => prev.map(n => 
+        n.id === notice.id ? { ...n, status: 'notice_delivered' } : n
+      ))
+      
+      showToast('Statutory takedown enforced successfully!')
+    } catch (e) {
+      console.error('Failed to enforce takedown', e)
+      showToast('Failed to enforce takedown')
+    }
+  }
+
+  const handleCrossVerification = async (notice) => {
+    try {
+      showToast('Redirecting to BharatShield for independent analysis...')
+      
+      // Extract the static URL from the notice sourceUrl
+      let staticUrl = notice.sourceUrl
+      try {
+        const urlObj = new URL(notice.sourceUrl)
+        // If the sourceUrl is the VibeStream API endpoint, we need to find the actual static URL
+        if (urlObj.pathname.includes('/api/get-content')) {
+          // Try to find the matching post to get the actual static URL
+          const matchedPost = findMatchingPost(notice.sourceUrl)
+          if (matchedPost) {
+            staticUrl = matchedPost.imageUrl || matchedPost.videoUrl
+            // Convert relative paths to absolute URLs
+            if (staticUrl && !staticUrl.startsWith('http')) {
+              staticUrl = `http://localhost:4000${staticUrl}`
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Error parsing sourceUrl, using original', e)
+      }
+      
+      // Redirect to BharatShield frontend analyze page with the sourceUrl
+      // This opens BharatShield in a new tab with the content pre-loaded for analysis
+      const bharatShieldUrl = `http://localhost:3000/analyze?sourceUrl=${encodeURIComponent(staticUrl)}`
+      window.open(bharatShieldUrl, '_blank')
+      
+      showToast('Opened BharatShield analysis page in new tab')
+    } catch (e) {
+      console.error('Failed to perform cross-verification', e)
+      showToast('Failed to open BharatShield analysis')
     }
   }
 
@@ -317,13 +427,42 @@ export default function Admin() {
                           </div>
                         ) : (
                           <div style={{ color: '#71767b', fontSize: '13px', padding: '8px 0' }}>
-                            Post has already been removed from VibeStream.
+                            Post not found in local database. 
+                            {notice.status === 'pending' && (
+                              <button
+                                onClick={() => handleEnforceTakedown(notice)}
+                                className="btn btn-danger"
+                                style={{ 
+                                  marginTop: '8px', 
+                                  padding: '8px 16px', 
+                                  borderRadius: '9999px', 
+                                  fontSize: '13px', 
+                                  background: '#ef4444', 
+                                  color: 'white', 
+                                  border: 'none', 
+                                  cursor: 'pointer', 
+                                  display: 'flex', 
+                                  alignItems: 'center', 
+                                  gap: '6px', 
+                                  fontWeight: 'bold' 
+                                }}
+                              >
+                                ⚠️ Enforce Statutory Content Takedown (IT Rules)
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
 
                       {/* Action Row */}
-                      <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                      <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        <button
+                          onClick={() => handleCrossVerification(notice)}
+                          className="btn btn-secondary"
+                          style={{ padding: '8px 16px', borderRadius: '9999px', fontSize: '14px', background: '#1d9bf0', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 'bold' }}
+                        >
+                          <Search size={16} /> Run Independent Cross-Verification
+                        </button>
                         {matchedPost ? (
                           <>
                             {matchedPost.restricted ? (

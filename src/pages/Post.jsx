@@ -497,67 +497,71 @@ export default function Post() {
         </div>
 
         <div className="detail-view">
-          <div className="detail-user-row">
-            <Link to={`/user/${post.author.handle}`} style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'inherit' }}>
-              <div className="user-avatar" style={{ background: post.author.color }}>
-                {post.author.avatar}
-              </div>
-              <div className="detail-user-names">
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <span className="detail-display-name">{post.author.name}</span>
-                  {post.author.verified && (
-                    <CheckCircle size={16} fill="#1d9bf0" color="white" style={{ marginLeft: '4px' }} />
-                  )}
-                </div>
-                <span className="detail-handle">@{post.author.handle}</span>
-              </div>
-            </Link>
-            
-            {currentUser && post.author.handle !== currentUser.handle && (
-              <button
-                onClick={handleFollowToggle}
-                className={`follow-btn-main ${isFollowing ? 'following' : ''}`}
-                style={{
-                  background: isFollowing ? 'transparent' : 'white',
-                  color: isFollowing ? 'white' : 'black',
-                  border: isFollowing ? '1px solid #53575b' : 'none',
-                  borderRadius: '9999px',
-                  padding: '6px 16px',
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                  fontSize: '0.85rem',
-                  marginLeft: 'auto'
-                }}
-              >
-                {isFollowing ? 'Following' : 'Follow'}
-              </button>
-            )}
-          </div>
-
-          <div className="detail-content">
-            {post.description}
-          </div>
-
-          {post.videoUrl && (
-            <div className="detail-media-container">
-              <video 
-                src={post.videoUrl} 
-                controls 
-                autoPlay
-                className="detail-video-player"
-              />
-            </div>
-          )}
-
           {post.restricted ? (
-            <div className="detail-media-container" style={{ background: '#ef4444', padding: '24px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '200px' }}>
-              <div style={{ textAlign: 'center', color: 'white' }}>
-                <ShieldAlert size={48} style={{ marginBottom: '12px' }} />
-                <p style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>Due to local regulations, this content is restricted on vibestream</p>
+            <div style={{ 
+              background: '#0a0a0c', 
+              border: '2px solid #ef4444', 
+              borderRadius: '16px', 
+              padding: '48px 24px', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              minHeight: '400px',
+              textAlign: 'center'
+            }}>
+              <div style={{ color: '#e7e9ea' }}>
+                <ShieldAlert size={64} color="#ef4444" style={{ marginBottom: '16px' }} />
+                <p style={{ fontSize: '18px', fontWeight: 'bold', margin: '0 0 8px 0', color: '#ef4444' }}>
+                  🚫 [Taken Down]
+                </p>
+                <p style={{ fontSize: '15px', margin: 0, lineHeight: '1.6', color: '#71767b' }}>
+                  This media post has been removed from public view in compliance with statutory takedown directives issued under the Information Technology Rules.
+                </p>
               </div>
             </div>
           ) : (
             <>
+              <div className="detail-user-row">
+                <Link to={`/user/${post.author.handle}`} style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'inherit' }}>
+                  <div className="user-avatar" style={{ background: post.author.color }}>
+                    {post.author.avatar}
+                  </div>
+                  <div className="detail-user-names">
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      <span className="detail-display-name">{post.author.name}</span>
+                      {post.author.verified && (
+                        <CheckCircle size={16} fill="#1d9bf0" color="white" style={{ marginLeft: '4px' }} />
+                      )}
+                    </div>
+                    <span className="detail-handle">@{post.author.handle}</span>
+                  </div>
+                </Link>
+                
+                {currentUser && post.author.handle !== currentUser.handle && (
+                  <button
+                    onClick={handleFollowToggle}
+                    className={`follow-btn-main ${isFollowing ? 'following' : ''}`}
+                    style={{
+                      background: isFollowing ? 'transparent' : 'white',
+                      color: isFollowing ? 'white' : 'black',
+                      border: isFollowing ? '1px solid #53575b' : 'none',
+                      borderRadius: '9999px',
+                      padding: '6px 16px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      fontSize: '0.85rem',
+                      marginLeft: 'auto'
+                    }}
+                  >
+                    {isFollowing ? 'Following' : 'Follow'}
+                  </button>
+                )}
+              </div>
+
+              <div className="detail-content">
+                {post.description}
+              </div>
+
               {post.videoUrl && (
                 <div className="detail-media-container">
                   <video
@@ -578,65 +582,65 @@ export default function Post() {
                   />
                 </div>
               )}
+
+              <div className="detail-stats">
+                <div>
+                  <span className="detail-stat-val">1:24 PM</span>
+                  <span className="detail-stat-label">· Jun 3, 2026</span>
+                </div>
+                <div>
+                  <span className="detail-stat-val">{post.views}</span>
+                  <span className="detail-stat-label">Views</span>
+                </div>
+              </div>
+
+              <div className="detail-stats" style={{ borderTop: 'none', paddingTop: 0 }}>
+                <div>
+                  <span className="detail-stat-val">{post.reposts}</span>
+                  <span className="detail-stat-label">Reposts</span>
+                </div>
+                <div>
+                  <span className="detail-stat-val">{post.likes}</span>
+                  <span className="detail-stat-label">Likes</span>
+                </div>
+                <div>
+                  <span className="detail-stat-val">{post.replies}</span>
+                  <span className="detail-stat-label">Bookmarks</span>
+                </div>
+              </div>
+
+              <div className="detail-actions-row">
+                <button onClick={() => showToast('Comment draft created!')} className="post-action action-reply" title="Reply">
+                  <MessageCircle size={22} />
+                </button>
+                <button 
+                  onClick={handleRepost} 
+                  className={`post-action action-repost ${post.reposted ? 'reposted' : ''}`}
+                  style={{ color: post.reposted ? '#00ba7c' : 'inherit' }}
+                  title="Repost"
+                >
+                  <Repeat2 size={22} />
+                </button>
+                <button 
+                  onClick={handleLike} 
+                  className={`post-action action-like ${post.liked ? 'liked' : ''}`}
+                  title="Like"
+                >
+                  <Heart size={22} />
+                </button>
+                <button onClick={handleCopyLink} className="post-action action-share" title="Copy Link">
+                  <Share size={22} style={{ transform: 'rotate(-90deg)' }} />
+                </button>
+              </div>
+
+              <div className="detail-primary-actions">
+                <button onClick={handleForward} className="btn btn-danger" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <ShieldAlert size={20} />
+                  Forward to BharatShield for Analysis
+                </button>
+              </div>
             </>
           )}
-
-          <div className="detail-stats">
-            <div>
-              <span className="detail-stat-val">1:24 PM</span>
-              <span className="detail-stat-label">· Jun 3, 2026</span>
-            </div>
-            <div>
-              <span className="detail-stat-val">{post.views}</span>
-              <span className="detail-stat-label">Views</span>
-            </div>
-          </div>
-
-          <div className="detail-stats" style={{ borderTop: 'none', paddingTop: 0 }}>
-            <div>
-              <span className="detail-stat-val">{post.reposts}</span>
-              <span className="detail-stat-label">Reposts</span>
-            </div>
-            <div>
-              <span className="detail-stat-val">{post.likes}</span>
-              <span className="detail-stat-label">Likes</span>
-            </div>
-            <div>
-              <span className="detail-stat-val">{post.replies}</span>
-              <span className="detail-stat-label">Bookmarks</span>
-            </div>
-          </div>
-
-          <div className="detail-actions-row">
-            <button onClick={() => showToast('Comment draft created!')} className="post-action action-reply" title="Reply">
-              <MessageCircle size={22} />
-            </button>
-            <button 
-              onClick={handleRepost} 
-              className={`post-action action-repost ${post.reposted ? 'reposted' : ''}`}
-              style={{ color: post.reposted ? '#00ba7c' : 'inherit' }}
-              title="Repost"
-            >
-              <Repeat2 size={22} />
-            </button>
-            <button 
-              onClick={handleLike} 
-              className={`post-action action-like ${post.liked ? 'liked' : ''}`}
-              title="Like"
-            >
-              <Heart size={22} />
-            </button>
-            <button onClick={handleCopyLink} className="post-action action-share" title="Copy Link">
-              <Share size={22} style={{ transform: 'rotate(-90deg)' }} />
-            </button>
-          </div>
-
-          <div className="detail-primary-actions">
-            <button onClick={handleForward} className="btn btn-danger" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ShieldAlert size={20} />
-              Forward to BharatShield for Analysis
-            </button>
-          </div>
         </div>
       </div>
 

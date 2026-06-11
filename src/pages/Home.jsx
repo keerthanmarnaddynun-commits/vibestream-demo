@@ -10,46 +10,6 @@ import {
 // Default template posts
 const initialPosts = [
   {
-    id: 1,
-    author: {
-      name: 'Harsh Kumar',
-      handle: 'harsh_jee2',
-      avatar: 'H',
-      color: 'linear-gradient(135deg, #a78bfa, #ec4899)',
-      verified: false
-    },
-    time: '22h',
-    title: 'Post 1: Amazing Nature',
-    description: 'First time in history AIR 2 of jee advanced is being seen more on social media, than AIR 1.\n\nYou know the reason, and me too.',
-    videoUrl: '/videos/video1.mp4',
-    replies: 27,
-    reposts: 47,
-    likes: 4000,
-    views: '503K',
-    liked: false,
-    reposted: false
-  },
-  {
-    id: 2,
-    author: {
-      name: 'Ana Maria',
-      handle: 'achadosviraisof',
-      avatar: 'A',
-      color: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
-      verified: true
-    },
-    time: '17h',
-    title: 'Post 2: Incredible Animation',
-    description: "Engineers, I'm tired of pretending, please explain this?",
-    videoUrl: '/videos/video2.mp4',
-    replies: 104,
-    reposts: 89,
-    likes: 12400,
-    views: '1.2M',
-    liked: false,
-    reposted: false
-  },
-  {
     id: 101,
     author: {
       name: 'BollyLeaks India',
@@ -256,6 +216,153 @@ const initialPosts = [
     reposts: 78,
     likes: 1250,
     views: '34.2K',
+    liked: false,
+    reposted: false
+  },
+  {
+    id: 111,
+    author: {
+      name: 'Tollywood Updates',
+      handle: 'tollywood_buzz',
+      avatar: 'T',
+      color: 'linear-gradient(135deg, #f97316, #ea580c)',
+      verified: false
+    },
+    time: '15h',
+    title: 'Vijay Deverakonda Public Appearance',
+    description: 'Vijay Deverakonda spotted at a charity event in Hyderabad. Fans went crazy seeing him interact with children! ❤️🎬 #VijayDeverakonda #Tollywood',
+    imageUrl: '/realimg/vijay-deverakonda_real.jpg',
+    mediaHash: 'e7b8c3f2d5a9e1b4d7c0f3a6e9b2d5e8c1f4a7b0d3e6f9a2b5c8e1f4a7b0c3e6',
+    replies: 892,
+    reposts: 1240,
+    likes: 28500,
+    views: '520K',
+    liked: false,
+    reposted: false
+  },
+  {
+    id: 112,
+    author: {
+      name: 'Kollywood Insider',
+      handle: 'kollywood_news',
+      avatar: 'K',
+      color: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+      verified: false
+    },
+    time: '16h',
+    title: 'Veteran Actor Nassar at Film Festival',
+    description: 'Legendary actor Nassar honored at international film festival. His contribution to Indian cinema is truly remarkable! 🏆🎭 #Nassar #Kollywood #Legend',
+    imageUrl: '/realimg/Nassar_real.jpg',
+    mediaHash: 'f8c9d4e3a6b0f1c4d7e0a3b6c9e2f5a8d1b4e7f0a3c6e9b2d5f8a1c4e7b0c3e6',
+    replies: 234,
+    reposts: 456,
+    likes: 8900,
+    views: '125K',
+    liked: false,
+    reposted: false
+  },
+  {
+    id: 113,
+    author: {
+      name: 'Dhanush Fan Club',
+      handle: 'dhanuth_fans',
+      avatar: 'D',
+      color: 'linear-gradient(135deg, #06b6d4, #0891b2)',
+      verified: false
+    },
+    time: '17h',
+    title: 'Dhanush at Music Launch',
+    description: 'Dhanush looking dapper at the music launch of his upcoming film. The actor is all set to rock the box office again! 🎵✨ #Dhanush #Kollywood #Upcoming',
+    imageUrl: '/realimg/dhanush_real.jpg',
+    mediaHash: 'a9d0e5f4b7c1d4e7f0a3b6c9e2f5a8d1b4e7f0a3c6e9b2d5f8a1c4e7b0c3e6',
+    replies: 567,
+    reposts: 890,
+    likes: 15600,
+    views: '285K',
+    liked: false,
+    reposted: false
+  },
+  {
+    id: 114,
+    author: {
+      name: 'Business News India',
+      handle: 'biz_news_india',
+      avatar: 'B',
+      color: 'linear-gradient(135deg, #10b981, #059669)',
+      verified: true
+    },
+    time: '18h',
+    title: 'Shiv Nadar at Tech Summit',
+    description: "HCL founder Shiv Nadar delivers keynote address at global tech summit. His vision for India's digital future is inspiring! 💻🚀 #ShivNadar #HCL #TechLeadership",
+    imageUrl: '/realimg/shiv-nadar_real.jpg',
+    mediaHash: 'b0e1f6a5c8d2e5f8a1d4b7c0e3a6f9b2d5e8c1f4a7d0e3b6c9e2f5a8d1e4c7b0',
+    replies: 423,
+    reposts: 678,
+    likes: 12300,
+    views: '198K',
+    liked: false,
+    reposted: false
+  },
+  {
+    id: 115,
+    author: {
+      name: 'Startup Stories',
+      handle: 'startup_stories',
+      avatar: 'S',
+      color: 'linear-gradient(135deg, #f43f5e, #e11d48)',
+      verified: false
+    },
+    time: '19h',
+    title: 'Pramodh at Entrepreneur Meet',
+    description: 'Young entrepreneur Pramodh sharing his journey at startup meet. His innovative approach to business is winning hearts! 💡🎯 #Pramodh #Startups #Entrepreneurship',
+    imageUrl: '/realimg/pramodh_m_real.jpg',
+    mediaHash: 'c1f2a7b6d9e3f6a0c4d7e1b5a8d2f5e9c3a6f9b2d5e8a1d4f7b0c3e6a9d2f5a8',
+    replies: 156,
+    reposts: 234,
+    likes: 5400,
+    views: '78.5K',
+    liked: false,
+    reposted: false
+  },
+  {
+    id: 116,
+    author: {
+      name: 'Food Tech India',
+      handle: 'foodtech_india',
+      avatar: 'F',
+      color: 'linear-gradient(135deg, #f59e0b, #d97706)',
+      verified: true
+    },
+    time: '20h',
+    title: 'Deepinder Goyal at Food Conference',
+    description: 'Zomato CEO Deepinder Goyal discusses future of food delivery at industry conference. His insights on tech-driven food services are game-changing! 🍔📱 #DeepinderGoyal #Zomato #FoodTech',
+    imageUrl: '/realimg/deepinder-goyal_real.webp',
+    mediaHash: 'd2b3c8a7e0f4a7d1e5b8c2f6a9d3e6f0b4c7e1a5d8f0b3c6e9a2d5f8a1e4c7b0d3',
+    replies: 789,
+    reposts: 1120,
+    likes: 24500,
+    views: '420K',
+    liked: false,
+    reposted: false
+  },
+  {
+    id: 117,
+    author: {
+      name: 'Punjab Entertainment',
+      handle: 'punjab_ent',
+      avatar: 'P',
+      color: 'linear-gradient(135deg, #ec4899, #db2777)',
+      verified: false
+    },
+    time: '21h',
+    title: 'Kewal Dhillon Music Video Shoot',
+    description: 'Punjabi singer Kewal Dhillon spotted shooting new music video in Chandigarh. Fans are excited for his upcoming release! 🎤🎬 #KewalDhillon #PunjabiMusic #NewRelease',
+    imageUrl: '/realimg/kewal-dhillon_real.webp',
+    mediaHash: 'e3c4d9b8f1a5e8d2f6a0c4e7b1a5d9f2c5e8a2d6f0b4c7e1a5d8f0b3c6e9a2d5f8',
+    replies: 345,
+    reposts: 567,
+    likes: 9800,
+    views: '156K',
     liked: false,
     reposted: false
   }
